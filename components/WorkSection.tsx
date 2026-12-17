@@ -18,7 +18,7 @@ import {
 import { ArrowLeft, ArrowRight, ArrowUpRight } from '@phosphor-icons/react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useScrollAnimation } from '@/hooks/useScrollAnimation'
-import { scrollToPosition } from '@/lib/smoothScroll'
+import { scrollToElement, scrollToPosition } from '@/lib/smoothScroll'
 import './WorkSection.css'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' })
@@ -120,7 +120,7 @@ function WorkItem({ work, index }: { work: typeof allWork[0], index: number }) {
 
           {/* Image */}
           <div
-            className={`relative w-full aspect-[16/10] min-h-[160px] overflow-hidden rounded-xl ${
+            className={`work-card-media relative w-full aspect-[16/10] min-h-[160px] overflow-hidden rounded-xl ${
               work.id === 'bontouch' || work.id === 'hemma'
                 ? 'bg-gray-950'
                 : 'bg-gray-900'
@@ -187,7 +187,7 @@ const isTyping = (target: EventTarget | null) =>
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
 /** Desktop Selected work: the section pins and page scroll steps through the projects sideways.
-    The first time it pins, the grid draws itself and project 01 glides in from the right
+    The first time it pins, project 01 glides in from the right
     (Space skips it). Each project owns an equal slice of the section's scroll, so the arrows and
     ← / → keys just scroll to the middle of a slice. Every project stays mounted and moves between
     three resting places (passed, on stage, still to come), so a quick swipe just retargets the
@@ -231,14 +231,10 @@ function WorkStage({ works }: { works: Work[] }) {
   }, [scope])
 
   const runIntro = useCallback(() => {
-    // 0–0.9s the grid draws out from the image's edges · 0.1–1.6s project 01 fades up and glides in
+    // 0.1–1.6s project 01 fades up and glides in
     // from the right while its window opens leftward, settling as it lands · 0.55s on the copy
     // rises line by line · ~1.05s the counter and navigation follow
     runs.current = [
-      animate('.work-x-grid', { opacity: [0, 1] }, { duration: 0.3, ease: 'easeOut' }),
-      animate('.work-x-gl-h', { scaleX: [0, 1] }, { duration: 1.1, delay: stagger(0.08), ease: EASE_OUT_EXPO }),
-      animate('.work-x-gl-v', { scaleY: [0, 1] }, { duration: 1.1, delay: stagger(0.08, { startDelay: 0.1 }), ease: EASE_OUT_EXPO }),
-      animate('.work-x-plus', { opacity: [0, 1], scale: [0.4, 1], rotate: [-90, 0] }, { duration: 0.6, delay: stagger(0.05, { startDelay: 0.4 }), ease: EASE }),
       animate(
         '.work-x-window',
         { clipPath: ['inset(0% 0% 0% 100% round 14px)', 'inset(0% 0% 0% 0% round 14px)'] },
@@ -322,9 +318,11 @@ function WorkStage({ works }: { works: Work[] }) {
       const rect = trackRef.current?.getBoundingClientRect()
       if (!rect || rect.top > 1 || rect.bottom < window.innerHeight - 1) return
       const next = indexRef.current + (e.key === 'ArrowRight' ? 1 : -1)
-      if (next < 0 || next >= n) return
+      if (next < 0) return
       e.preventDefault()
-      goTo(next)
+      // past the last project, move on to About me
+      if (next >= n) scrollToElement('#about')
+      else goTo(next)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -378,16 +376,6 @@ function WorkStage({ works }: { works: Work[] }) {
           </div>
 
           <div className="work-x-frame">
-            <div className="work-x-grid" data-intro-el aria-hidden="true">
-              <span className="work-x-gl work-x-gl-h work-x-gl-top" data-intro-el />
-              <span className="work-x-gl work-x-gl-h work-x-gl-bottom" data-intro-el />
-              <span className="work-x-gl work-x-gl-v work-x-gl-left" data-intro-el />
-              <span className="work-x-gl work-x-gl-v work-x-gl-right" data-intro-el />
-              <span className="work-x-plus" style={{ left: 0, top: 0 }} data-intro-el />
-              <span className="work-x-plus" style={{ left: '100%', top: 0 }} data-intro-el />
-              <span className="work-x-plus" style={{ left: 0, top: '100%' }} data-intro-el />
-              <span className="work-x-plus" style={{ left: '100%', top: '100%' }} data-intro-el />
-            </div>
             <p className="work-x-counter work-x-chrome" data-intro-el>
               <b>{pad(index + 1)}</b> / {pad(n)}
             </p>
@@ -428,7 +416,13 @@ function WorkStage({ works }: { works: Work[] }) {
             <button type="button" className="work-x-arrow" onClick={() => goTo(index - 1)} disabled={index === 0} aria-label="Previous project">
               <ArrowLeft size={14} weight="bold" />
             </button>
-            <button type="button" className="work-x-arrow" onClick={() => goTo(index + 1)} disabled={index === n - 1} aria-label="Next project">
+            {/* on the last project the arrow carries on to About me */}
+            <button
+              type="button"
+              className="work-x-arrow"
+              onClick={() => (index === n - 1 ? scrollToElement('#about') : goTo(index + 1))}
+              aria-label={index === n - 1 ? 'Continue to About me' : 'Next project'}
+            >
               <ArrowRight size={14} weight="bold" />
             </button>
             <div className="work-x-rail" aria-hidden="true">

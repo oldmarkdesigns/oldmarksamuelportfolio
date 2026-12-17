@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useScrollAnimation } from '@/hooks/useScrollAnimation'
+import './LandingStack.css'
 
 export default function ContactSection() {
   const [copied, setCopied] = useState(false)
@@ -21,14 +22,14 @@ export default function ContactSection() {
 
   return (
     <section id="contact" className="py-12 md:py-16 bg-transparent relative scroll-mt-12">
-      <div className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 text-center">
+      <div className="ls-wrap">
         <h2 ref={sectionRef} className={`text-xl md:text-2xl font-serif font-medium mb-4 text-white transition-all duration-700 ${sectionVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>Contact</h2>
         <div ref={contentRef} className={`transition-all duration-700 ${contentVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <p className="text-base md:text-lg text-gray-300 mb-8 leading-relaxed max-w-md mx-auto">
+        <p className="text-base md:text-lg text-gray-300 mb-8 leading-relaxed max-w-md">
           I'm always open to discussing new projects, creative ideas, or opportunities to be part of your visions.
         </p>
         
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-start">
           <p className="text-sm text-gray-400 mb-2">Email me at</p>
           <div className="flex items-center gap-2">
             <a

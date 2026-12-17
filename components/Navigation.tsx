@@ -51,6 +51,7 @@ export default function Navigation() {
   const [vw, setVw] = useState(1024)
   const [coarse, setCoarse] = useState(false)
   const [contentW, setContentW] = useState(190)
+  const [contentH, setContentH] = useState(0)
   const [measured, setMeasured] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const desktop = vw >= 768
@@ -69,6 +70,7 @@ export default function Navigation() {
     if (!el) return
     const measure = () => {
       setContentW(el.offsetWidth)
+      setContentH(el.offsetHeight)
       setMeasured(true)
     }
     measure()
@@ -99,6 +101,8 @@ export default function Navigation() {
   const navItems = [
     { href: '#work', label: 'Work' },
     { href: '#about', label: 'About me' },
+    { href: '#tech-stack', label: 'Tech stack' },
+    { href: '#experience', label: 'Experience' },
     { href: '#contact', label: 'Contact' },
   ]
   // same fill, edge and blur as the tech stack cards
@@ -127,12 +131,14 @@ export default function Navigation() {
 
   // links show at the top of the page on wide screens, and whenever the circle is open
   const expanded = open || (!compact && desktop)
-  const width = !expanded ? CIRCLE : compact ? contentW + 88 : contentW + 64
-  const height = compact || !desktop ? CIRCLE : BAR_H
+  // on phones the links open as a short list under the circle, since a row of them no longer fits
+  const stacked = !desktop
+  const width = !expanded ? CIRCLE : stacked ? Math.max(CIRCLE, contentW + 44) : compact ? contentW + 88 : contentW + 64
+  const height = stacked && expanded ? CIRCLE + contentH + 12 : compact || !desktop ? CIRCLE : BAR_H
   const margin = desktop ? 30 : 14
   // on mobile the menu sits in the top-left corner; on wide screens it starts centred
   const x = compact || !desktop ? margin : (vw - width) / 2
-  const y = 12 + (BAR_H - height) / 2
+  const y = 12 + (BAR_H - (stacked ? CIRCLE : height)) / 2
   const showIcon = !compact && !desktop && !expanded
 
   // position and size are motion values so the collapse can be choreographed in steps
@@ -143,8 +149,12 @@ export default function Navigation() {
   // The portrait is never bigger than the bar's inner circle, so it cannot be cropped whatever the spring
   // is doing. At the end of the collapse it springs back up to the full circle: `pop` runs 0.8 to 1.
   const pop = useMotionValue(1)
-  const avatarSize = useTransform([mh, pop], (v: number[]) => Math.max(v[0] - 2, 0) * Math.min(1, v[1]))
-  const avatarOffset = useTransform([mh, avatarSize], (v: number[]) => (Math.max(v[0] - 2, 0) - v[1]) / 2)
+  // on phones the open menu grows downward, so the portrait keeps to the circle at its top
+  const avatarCap = useMotionValue(stacked ? CIRCLE : Infinity)
+  useEffect(() => avatarCap.set(stacked ? CIRCLE : Infinity), [stacked, avatarCap])
+  const avatarBox = useTransform([mh, avatarCap], (v: number[]) => Math.max(Math.min(v[0], v[1]) - 2, 0))
+  const avatarSize = useTransform([avatarBox, pop], (v: number[]) => v[0] * Math.min(1, v[1]))
+  const avatarOffset = useTransform([avatarBox, avatarSize], (v: number[]) => (v[0] - v[1]) / 2)
   const runId = useRef(0)
   const initialised = useRef(false)
   const prevCompact = useRef(compact)
@@ -238,7 +248,7 @@ export default function Navigation() {
         className={`site-nav-pill pointer-events-auto absolute left-0 top-0 overflow-hidden border rounded-full ${
           theme === 'dark' ? 'border-[rgba(55,65,81,0.3)]' : 'border-[#d1d5db]'
         }`}
-        style={{ x: mx, y: my, width: mw, height: mh }}
+        style={{ x: mx, y: my, width: mw, height: mh, borderRadius: stacked ? CIRCLE / 2 : undefined }}
         onHoverStart={() => !coarse && setOpen(true)}
         onHoverEnd={() => !coarse && setOpen(false)}
         onFocus={() => setOpen(true)}
@@ -258,13 +268,13 @@ export default function Navigation() {
 
         {/* the links, shown while the bar is open */}
         <motion.div
-          className="absolute left-0 top-0 flex h-full items-center whitespace-nowrap"
+          className={`absolute left-0 top-0 flex whitespace-nowrap ${stacked ? 'flex-col' : 'h-full items-center'}`}
           initial={false}
-          animate={{ opacity: expanded ? 1 : 0, paddingLeft: compact ? 56 : 32 }}
+          animate={{ opacity: expanded ? 1 : 0, paddingLeft: stacked ? 22 : compact ? 56 : 32 }}
           transition={{ duration: reduce ? 0 : 0.18, delay: expanded && !reduce ? 0.12 : 0 }}
-          style={{ paddingRight: 32, pointerEvents: expanded ? 'auto' : 'none' }}
+          style={{ paddingRight: stacked ? 22 : 32, paddingTop: stacked ? CIRCLE : 0, pointerEvents: expanded ? 'auto' : 'none' }}
         >
-          <div ref={contentRef} className="flex items-center gap-7">
+          <div ref={contentRef} className={stacked ? 'flex flex-col items-start py-1' : 'flex items-center gap-7'}>
             {navItems.map((item) => (
               <a
                 key={item.href}
@@ -274,7 +284,7 @@ export default function Navigation() {
                   e.preventDefault()
                   navigateToSection(item.href)
                 }}
-                className={`text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`${stacked ? 'py-2 text-[15px]' : 'text-sm'} font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   pathname === item.href || (typeof window !== 'undefined' && window.location.hash === item.href)
                     ? 'text-white'
                     : 'text-gray-300 hover:text-white'

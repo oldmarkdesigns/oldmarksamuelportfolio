@@ -64,7 +64,7 @@
 
 /* ---------------------------------------------------------------
    Selected work, desktop: a pinned stage that steps sideways
-   through the projects. Same ink and gradient as the hero.
+   through the projects. Plain ink, no colour accents.
 ---------------------------------------------------------------- */
 .work-x-pin {
   --wx-ink: #ffffff;
@@ -72,8 +72,7 @@
   --wx-body: #9ca3af;
   --wx-line: rgba(255, 255, 255, 0.1);
   --wx-line-strong: rgba(255, 255, 255, 0.26);
-  --wx-grad-a: #3cc3f0;
-  --wx-grad-b: #52e39a;
+  --wx-accent: rgba(255, 255, 255, 0.85);
   --wx-shadow: rgba(0, 0, 0, 0.85);
   --wx-gutter: 2rem;
 }
@@ -83,8 +82,7 @@
   --wx-body: #6b7280;
   --wx-line: rgba(17, 24, 39, 0.1);
   --wx-line-strong: rgba(17, 24, 39, 0.24);
-  --wx-grad-a: #139fd0;
-  --wx-grad-b: #14b87a;
+  --wx-accent: rgba(17, 24, 39, 0.8);
   --wx-shadow: rgba(15, 23, 42, 0.28);
 }
 @media (min-width: 1024px) {
@@ -100,8 +98,8 @@
   position: sticky;
   top: 0;
   height: 100svh;
-  /* clip, not hidden: a hidden box is still a scroll container, and the grid lines that run past
-     the stage gave the wheel (via Lenis) something to scroll the whole stage up by */
+  /* clip, not hidden: a hidden box is still a scroll container, which gives the wheel (via Lenis)
+     something to scroll the whole stage up by */
   overflow: hidden;
   overflow: clip;
   color: var(--wx-ink);
@@ -116,16 +114,6 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   column-gap: clamp(2.5rem, 6vw, 5.5rem);
   align-items: center;
-}
-/* the left hairline the copy hangs from */
-.work-x-inner::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--wx-gutter);
-  width: 1px;
-  background: var(--wx-line);
 }
 
 .work-x-label,
@@ -183,10 +171,7 @@
 }
 .work-x-title-soft {
   font-weight: 300;
-  background: linear-gradient(90deg, var(--wx-grad-a), var(--wx-grad-b));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--wx-body);
   padding-bottom: 0.08em;
 }
 .work-x-desc {
@@ -215,41 +200,6 @@
   position: relative;
   aspect-ratio: 16 / 10;
 }
-.work-x-gl {
-  position: absolute;
-  background: var(--wx-line);
-}
-.work-x-gl-top,
-.work-x-gl-bottom {
-  left: -100vw;
-  right: -100vw;
-  height: 1px;
-}
-.work-x-gl-top { top: 0; }
-.work-x-gl-bottom { bottom: 0; }
-.work-x-gl-left,
-.work-x-gl-right {
-  top: -100vh;
-  bottom: -100vh;
-  width: 1px;
-}
-.work-x-gl-left { left: 0; }
-.work-x-gl-right { right: 0; }
-.work-x-plus {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  margin: -5px 0 0 -5px;
-}
-.work-x-plus::before,
-.work-x-plus::after {
-  content: '';
-  position: absolute;
-  background: var(--wx-line-strong);
-}
-.work-x-plus::before { left: 5px; top: 0; width: 1px; height: 11px; }
-.work-x-plus::after { top: 5px; left: 0; width: 11px; height: 1px; }
-
 .work-x-counter {
   position: absolute;
   bottom: 100%;
@@ -277,16 +227,23 @@
 .work-x-slide[data-active='false'] {
   pointer-events: none;
 }
-/* the shadow and hairline edge sit on their own layer behind the window, so clipping the slides
-   never cuts them off */
+/* the shadow sits on its own layer behind the window, so clipping the slides never cuts it off */
 .work-x-shadow {
   border-radius: 14px;
-  box-shadow:
-    0 40px 80px -32px var(--wx-shadow),
-    0 0 0 1px var(--wx-line);
+  box-shadow: 0 40px 80px -32px var(--wx-shadow);
 }
 .work-x-window {
   clip-path: inset(0% 0% 0% 0% round 14px);
+}
+/* light mode: the container behind the images is the page colour, so nothing lighter shows
+   while the projects swap. Dark mode keeps the dark slide backgrounds. */
+.light .work-x-shadow,
+.light .work-x-window,
+.light .work-x-slide.work-x-slide,
+.light .work-card-media.work-card-media {
+  /* the theme remaps `.light .bg-gray-900` / `-950` with !important, so this needs it too; the
+     doubled class makes it the more specific of the two */
+  background-color: #fafafa !important;
 }
 .work-x-slide {
   position: absolute;
@@ -324,7 +281,7 @@
 .work-x-arrow:focus-visible,
 .work-x-cta:focus-visible,
 .work-x-skip:focus-visible {
-  outline: 2px solid var(--wx-grad-a);
+  outline: 2px solid var(--wx-accent);
   outline-offset: 3px;
 }
 .work-x-rail {
@@ -340,7 +297,7 @@
   top: -0.5px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--wx-grad-a), var(--wx-grad-b));
+  background: var(--wx-accent);
 }
 
 .work-x-skip {
@@ -375,7 +332,6 @@
    finishes or is skipped */
 .work-x-pin:not([data-intro='done']) .work-x-shadow,
 .work-x-pin:not([data-intro='done']) .work-x-media-scale,
-.work-x-pin:not([data-intro='done']) .work-x-grid,
 .work-x-pin:not([data-intro='done']) .work-x-ln,
 .work-x-pin:not([data-intro='done']) .work-x-chrome {
   opacity: 0;

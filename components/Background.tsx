@@ -1,10 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useTheme } from '@/contexts/ThemeContext'
 
 export default function Background() {
   const { theme } = useTheme()
+  // the landing page keeps a plain, flat background: no tints or blobs behind its sections
+  const plain = usePathname() === '/'
   const [scrollY, setScrollY] = useState(0)
 
   useEffect(() => {
@@ -27,6 +30,8 @@ export default function Background() {
         backgroundColor: theme === 'dark' ? '#0a0a0a' : '#fafafa',
       }}
     >
+      {!plain && (
+        <>
       {/* Base background with linear gradient */}
       <div 
         className="absolute inset-0"
@@ -227,6 +232,8 @@ export default function Background() {
           filter: 'blur(360px)',
         }}
       />
+        </>
+      )}
     </div>
   )
 }

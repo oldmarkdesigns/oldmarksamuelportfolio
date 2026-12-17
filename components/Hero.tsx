@@ -6,7 +6,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowRight, DownloadSimple, EnvelopeSimple, LinkedinLogo, Moon, Sun, type Icon } from '@phosphor-icons/react'
 import { useTheme } from '@/contexts/ThemeContext'
 import { scrollToElement } from '@/lib/smoothScroll'
-import HeroOrb from './HeroOrb'
+import HeroPhotoBlob from './HeroPhotoBlob'
 import ContactOverlay from './ContactOverlay'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' })
@@ -174,8 +174,9 @@ export default function Hero() {
       ref={sectionRef}
       className="hero-root relative min-h-[100dvh] flex flex-col overflow-hidden px-6 sm:px-14 md:px-20 lg:px-24 pt-24 pb-8 md:pb-10"
     >
+      {/* the interactive blob behind the headline, filled with the About me portrait */}
       <div className="hero-orb-wrap hero-reveal" style={{ '--d': '0ms' } as React.CSSProperties} aria-hidden>
-        <HeroOrb />
+        <HeroPhotoBlob />
       </div>
 
       {/* top-left corner */}

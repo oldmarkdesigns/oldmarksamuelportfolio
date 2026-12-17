@@ -8,37 +8,31 @@ attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `
 
-/* A soft blob, raymarched. The surface is a sphere pushed around by a few slow waves; the cursor tilts
-   it, pulls a bump toward itself and stirs the waves while it is close. Colours come from the
-   "& Builder" gradient. */
+/* The hero blob, raymarched: a sphere pushed around by a few slow waves while it turns gently. It
+   runs on its own in the background and does not react to the pointer. The blob is filled with the
+   About me portrait, bent a little by the surface like a lens, and its silhouette is crisp. */
 const FRAG = `
 precision highp float;
 uniform vec2 uRes;
 uniform float uTime;
-uniform vec2 uMouse;   // smoothed pointer, -1..1 across the canvas
-uniform float uEnergy; // 0..1, rises while the pointer is near the orb
-uniform vec3 uColA;
-uniform vec3 uColB;
+uniform sampler2D uTex;
+uniform float uTexAspect; // width / height of the photo
+uniform float uReady;     // 0..1, fades the photo in once it has loaded
 uniform float uDark;
 
 mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
 mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
 
 float waves(vec3 p, float t) {
-  float amp = 0.11 + 0.04 * uEnergy;
+  float amp = 0.11;
   float w = sin(p.x * 2.1 + t * 0.9) * sin(p.y * 2.4 + t * 0.7) * sin(p.z * 1.9 + t * 1.1);
   w += 0.5 * sin(p.x * 3.7 - t * 1.3 + p.z * 1.4) * sin(p.y * 3.1 + t * 0.6);
   return w * amp;
 }
 
 float map(vec3 p) {
-  vec3 q = rotX(uMouse.y * 0.5 + sin(uTime * 0.21) * 0.25) * rotY(uTime * 0.18 + uMouse.x * 0.7) * p;
-  float d = length(q) - 1.0 + waves(q, uTime);
-  // a bump that leans toward the pointer
-  vec3 dir = normalize(vec3(uMouse.x, uMouse.y, 0.9));
-  float pull = exp(-pow(length(normalize(p) - dir), 2.0) * 3.0);
-  d -= pull * (0.06 + 0.07 * uEnergy);
-  return d;
+  vec3 q = rotX(sin(uTime * 0.21) * 0.25) * rotY(uTime * 0.18) * p;
+  return length(q) - 1.0 + waves(q, uTime);
 }
 
 vec3 calcNormal(vec3 p) {
@@ -51,8 +45,6 @@ vec3 calcNormal(vec3 p) {
 
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
-  // the orb drifts a little toward the pointer
-  uv -= uMouse * 0.035;
 
   vec3 ro = vec3(0.0, 0.0, 4.0);
   vec3 rd = normalize(vec3(uv, -1.15));
@@ -76,13 +68,18 @@ void main() {
       vec3 n = calcNormal(p);
       float ndv = max(dot(n, -rd), 0.0);
 
-      float g = clamp(0.5 + 0.45 * n.x - 0.25 * n.y + 0.15 * sin(uTime * 0.4 + p.y * 2.0), 0.0, 1.0);
-      vec3 base = mix(uColA, uColB, g);
-      // flat colour, no light or shadow: the gradient alone. Dark theme sits deeper so white type
-      // stays readable; light theme is pale so dark type does.
-      vec3 c = uDark > 0.5 ? base * 0.5 : mix(base, vec3(1.0), 0.5);
-      // the silhouette fades out instead of ending in a hard edge
-      float a = smoothstep(0.0, 0.55, ndv);
+      // the photo covers the blob's footprint (about 0.34 of the short side from the centre) and
+      // is bent by the surface normal
+      vec2 b = uv / 0.36 + n.xy * 0.07;
+      vec2 scale = uTexAspect < 1.0 ? vec2(1.0, uTexAspect) : vec2(1.0 / uTexAspect, 1.0);
+      vec2 tuv = vec2(0.5, 0.6) + b * 0.5 * scale;
+      vec3 tex = texture2D(uTex, clamp(tuv, 0.0, 1.0)).rgb;
+      // muted and dimmed under the type: deeper on dark so white type reads, paler on light
+      float luma = dot(tex, vec3(0.299, 0.587, 0.114));
+      vec3 c = mix(vec3(luma), tex, 0.55);
+      c = uDark > 0.5 ? c * 0.55 : mix(c * 1.05, vec3(0.98), 0.45);
+      // a crisp silhouette: only the outermost pixel or two are blended, for anti-aliasing
+      float a = smoothstep(0.0, 0.08, ndv) * uReady;
       col = vec4(c * a, a);
     }
   }
@@ -91,12 +88,7 @@ void main() {
 }
 `
 
-function hexToRgb(hex: string): [number, number, number] {
-  const h = hex.trim().replace('#', '')
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h
-  const n = parseInt(full, 16)
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
-}
+const PHOTO = '/Portfolio Assets/ProfilePicLarge-2026.png'
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
   const s = gl.createShader(type)!
@@ -110,25 +102,19 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
   return s
 }
 
-/** Interactive WebGL orb behind the hero headline. Falls back to a soft gradient circle without WebGL. */
-export default function HeroOrb() {
+/** Interactive WebGL blob behind the hero headline, filled with the About me portrait. Falls back to
+    a still round crop of the photo without WebGL. */
+export default function HeroPhotoBlob() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const colorsRef = useRef<{ a: [number, number, number]; b: [number, number, number]; dark: boolean } | null>(null)
+  const darkRef = useRef(true)
   const redrawRef = useRef<() => void>(() => {})
   const { theme } = useTheme()
 
-  // re-read the gradient tokens whenever the theme flips. The provider sets the <html> class in its
-  // own effect, which runs after this one, so wait a frame before reading.
+  // re-read the theme whenever it flips. The provider sets the <html> class in its own effect,
+  // which runs after this one, so wait a frame before reading.
   useEffect(() => {
     const read = () => {
-      const canvas = canvasRef.current
-      if (!canvas) return
-      const cs = getComputedStyle(canvas)
-      colorsRef.current = {
-        a: hexToRgb(cs.getPropertyValue('--hero-grad-a') || '#3cc3f0'),
-        b: hexToRgb(cs.getPropertyValue('--hero-grad-b') || '#52e39a'),
-        dark: !document.documentElement.classList.contains('light'),
-      }
+      darkRef.current = !document.documentElement.classList.contains('light')
       redrawRef.current()
     }
     read()
@@ -167,16 +153,41 @@ export default function HeroOrb() {
     const u = {
       res: gl.getUniformLocation(prog, 'uRes'),
       time: gl.getUniformLocation(prog, 'uTime'),
-      mouse: gl.getUniformLocation(prog, 'uMouse'),
-      energy: gl.getUniformLocation(prog, 'uEnergy'),
-      colA: gl.getUniformLocation(prog, 'uColA'),
-      colB: gl.getUniformLocation(prog, 'uColB'),
+      tex: gl.getUniformLocation(prog, 'uTex'),
+      texAspect: gl.getUniformLocation(prog, 'uTexAspect'),
+      ready: gl.getUniformLocation(prog, 'uReady'),
       dark: gl.getUniformLocation(prog, 'uDark'),
     }
 
+    // the photo, as a texture. It is not a power of two, so no mipmaps and clamped edges (WebGL 1).
+    const texture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    let texAspect = 1
+    let loaded = false
+    let ready = 0
+    let disposed = false
+    const img = new window.Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      if (disposed) return
+      gl.bindTexture(gl.TEXTURE_2D, texture)
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+      texAspect = img.naturalWidth / img.naturalHeight
+      loaded = true
+      if (reduce || !raf) {
+        ready = 1
+        draw()
+      }
+    }
+    img.src = encodeURI(PHOTO)
+
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const target = { x: 0, y: 0, near: 0 }
-    const mouse = { x: 0, y: 0, energy: 0 }
     let raf = 0
     let visible = true
     let last = performance.now()
@@ -192,15 +203,12 @@ export default function HeroOrb() {
     }
 
     const draw = () => {
-      const c = colorsRef.current
-      if (!c) return
       gl.uniform2f(u.res, canvas.width, canvas.height)
       gl.uniform1f(u.time, time)
-      gl.uniform2f(u.mouse, mouse.x, mouse.y)
-      gl.uniform1f(u.energy, mouse.energy)
-      gl.uniform3fv(u.colA, c.a)
-      gl.uniform3fv(u.colB, c.b)
-      gl.uniform1f(u.dark, c.dark ? 1 : 0)
+      gl.uniform1i(u.tex, 0)
+      gl.uniform1f(u.texAspect, texAspect)
+      gl.uniform1f(u.ready, ready)
+      gl.uniform1f(u.dark, darkRef.current ? 1 : 0)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -210,11 +218,9 @@ export default function HeroOrb() {
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
-      time += dt * (1 + mouse.energy * 0.8)
-      const k = 1 - Math.exp(-dt * 4)
-      mouse.x += (target.x - mouse.x) * k
-      mouse.y += (target.y - mouse.y) * k
-      mouse.energy += (target.near - mouse.energy) * (1 - Math.exp(-dt * 2.5))
+      // slow: the blob is background motion, not a feature
+      time += dt * 0.6
+      if (loaded) ready = Math.min(1, ready + dt * 1.6)
       draw()
       raf = visible ? requestAnimationFrame(tick) : 0
     }
@@ -227,22 +233,6 @@ export default function HeroOrb() {
     const stop = () => {
       cancelAnimationFrame(raf)
       raf = 0
-    }
-
-    const onPointer = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect()
-      const half = Math.min(r.width, r.height) / 2
-      const x = (e.clientX - (r.left + r.width / 2)) / half
-      const y = -(e.clientY - (r.top + r.height / 2)) / half
-      target.x = Math.max(-1, Math.min(1, x))
-      target.y = Math.max(-1, Math.min(1, y))
-      // energy peaks over the orb and fades out by roughly twice its radius
-      target.near = Math.max(0, Math.min(1, 1.6 - Math.hypot(x, y) * 1.4))
-    }
-    const onLeave = () => {
-      target.x = 0
-      target.y = 0
-      target.near = 0
     }
 
     const io = new IntersectionObserver(([entry]) => {
@@ -266,16 +256,14 @@ export default function HeroOrb() {
     resize()
     draw()
     start()
-    window.addEventListener('pointermove', onPointer, { passive: true })
-    document.documentElement.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', onVis)
 
     return () => {
+      disposed = true
+      img.onload = null
       stop()
       io.disconnect()
       ro.disconnect()
-      window.removeEventListener('pointermove', onPointer)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVis)
       redrawRef.current = () => {}
       // no loseContext() here: a remount (strict mode, fast refresh) gets this same context back
@@ -283,8 +271,9 @@ export default function HeroOrb() {
       gl.deleteShader(vs)
       gl.deleteShader(fs)
       gl.deleteBuffer(buf)
+      gl.deleteTexture(texture)
     }
   }, [])
 
-  return <canvas ref={canvasRef} className="hero-orb" aria-hidden />
+  return <canvas ref={canvasRef} className="hero-orb hero-photo-blob" aria-hidden />
 }

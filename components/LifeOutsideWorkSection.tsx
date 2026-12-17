@@ -1,16 +1,13 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Inter } from 'next/font/google'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionStyle, type MotionValue } from 'framer-motion'
-import { ArrowUpRight, MusicNotes } from '@phosphor-icons/react'
-import './LifeOutsideWorkSection.css'
+import './LandingStack.css'
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' })
 
-const SPOTIFY_URL = 'https://open.spotify.com/track/02J0ot9J6ASTAnj5oixMIE?si=SL1ELLpBQ42PHpG-Cr8qvw'
-const TRACK_ID = '02J0ot9J6ASTAnj5oixMIE'
 const BASE = '/Portfolio Assets/Outside Work'
 
 interface Photo {
@@ -40,11 +37,11 @@ const ROW_B: readonly Photo[] = [
     drifts through; the second copy is decoration only and hidden from assistive tech. */
 function DriftRow({ photos, x, height }: { photos: readonly Photo[]; x: MotionValue<string> | string; height: string }) {
   return (
-    <motion.div className="lx-row" style={{ x, '--row-h': height } as MotionStyle}>
+    <motion.div className="ls-row" style={{ x, '--row-h': height } as MotionStyle}>
       {[0, 1, 2].map((copy) =>
         photos.map((p) => (
-          <figure key={`${copy}-${p.id}`} className="lx-photo" style={{ aspectRatio: p.ratio }} aria-hidden={copy > 0 || undefined}>
-            <div className="lx-photo-zoom" style={p.zoom ? { transform: `scale(${p.zoom})` } : undefined}>
+          <figure key={`${copy}-${p.id}`} className="ls-row-photo" style={{ aspectRatio: p.ratio }} aria-hidden={copy > 0 || undefined}>
+            <div style={p.zoom ? { transform: `scale(${p.zoom})` } : undefined}>
               <Image
                 src={p.src}
                 alt={copy > 0 ? '' : p.alt}
@@ -60,19 +57,11 @@ function DriftRow({ photos, x, height }: { photos: readonly Photo[]; x: MotionVa
   )
 }
 
-/** Life outside work: two rows of photos drifting in opposite directions as the section scrolls
-    past, beside a still "Last played" panel for the song on repeat. */
+/** Life outside work: two rows of photos drifting in opposite directions across the full width
+    as the section scrolls past. */
 export default function LifeOutsideWorkSection() {
   const reduce = useReducedMotion()
-  const [albumArt, setAlbumArt] = useState<string | null>(null)
   const sectionRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    fetch(`/api/spotify?trackId=${TRACK_ID}`)
-      .then((r) => r.json())
-      .then((d) => d.albumArt && setAlbumArt(d.albumArt))
-      .catch((e) => console.error('Error fetching album art:', e))
-  }, [])
 
   // the rows travel while the section crosses the screen, eased a little so wheel steps glide
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] })
@@ -81,33 +70,13 @@ export default function LifeOutsideWorkSection() {
   const xB = useTransform(p, [0, 1], ['-30%', '-8%'])
 
   return (
-    <section ref={sectionRef} className={`lx ${inter.className} bg-transparent relative`}>
-      <div className="lx-inner">
-        <div className="lx-side">
-          <h2 className="lx-label">Life outside work</h2>
-
-          <div className="lx-music">
-            <div className="lx-music-art">
-              {albumArt ? (
-                <Image src={albumArt} alt="Magnetik by Malandra Jr." fill sizes="240px" style={{ objectFit: 'cover' }} />
-              ) : (
-                <MusicNotes size={40} weight="regular" aria-hidden />
-              )}
-            </div>
-            <p className="lx-music-label">
-              <MusicNotes size={13} weight="bold" aria-hidden />
-              Last Played
-            </p>
-            <h3 className="lx-music-title">Magnetik</h3>
-            <p className="lx-music-artist">Malandra Jr.</p>
-            <a href={SPOTIFY_URL} target="_blank" rel="noopener noreferrer" className="lx-music-link">
-              Open in Spotify
-              <ArrowUpRight size={13} weight="bold" aria-hidden />
-            </a>
-          </div>
+    <section ref={sectionRef} className={`ls ${inter.className} bg-transparent relative`}>
+      <div className="ls-block">
+        <div className="ls-col">
+          <h2 className="ls-label">Life outside work</h2>
         </div>
 
-        <div className="lx-rows">
+        <div className="ls-rows">
           <DriftRow photos={ROW_A} x={reduce ? '-4%' : xA} height="clamp(180px, 20vw, 250px)" />
           <DriftRow photos={ROW_B} x={reduce ? '-30%' : xB} height="clamp(140px, 15vw, 190px)" />
         </div>

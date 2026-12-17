@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import './TestimonialsSection.css'
+import './LandingStack.css'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useScrollAnimation } from '@/hooks/useScrollAnimation'
 
@@ -72,7 +73,7 @@ export default function TestimonialsSection() {
 
   return (
     <section className="py-12 md:py-16 bg-transparent relative scroll-mt-12">
-      <div className="max-w-4xl mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="ls-wrap">
         <h2
           ref={sectionRef}
           className={`text-xl md:text-2xl font-serif font-medium mb-8 transition-all duration-700 ${
@@ -90,7 +91,7 @@ export default function TestimonialsSection() {
               return (
                 <figure key={r.id} className="quote-item m-0" data-on={on} aria-hidden={!on}>
                   <blockquote
-                    className={`font-serif text-xl md:text-[1.7rem] leading-[1.45] md:leading-[1.4] [text-wrap:pretty] ${ink}`}
+                    className={`max-w-[46rem] font-serif text-xl md:text-[1.7rem] leading-[1.45] md:leading-[1.4] [text-wrap:pretty] ${ink}`}
                   >
                     {r.quote}
                   </blockquote>

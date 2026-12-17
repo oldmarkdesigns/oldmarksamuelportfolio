@@ -1,0 +1,623 @@
+/* ---------------------------------------------------------------
+   Landing page sections below Selected work. Same width and gutters
+   as the Selected work stage (72rem, copy hanging 1.5rem inside the
+   gutter), text left-aligned, blocks stacked top to bottom.
+   The same Inter labels, titles and hairlines as Selected work, in
+   plain ink.
+---------------------------------------------------------------- */
+.ls {
+  --ls-ink: #ffffff;
+  --ls-soft: rgba(255, 255, 255, 0.5);
+  --ls-body: #9ca3af;
+  --ls-line: rgba(255, 255, 255, 0.1);
+  --ls-line-strong: rgba(255, 255, 255, 0.26);
+  --ls-paper: rgba(255, 255, 255, 0.025);
+  --ls-tile: #f4f4f5;
+  --ls-tile-edge: transparent;
+  --ls-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--ls-ink);
+}
+.light .ls {
+  --ls-ink: #111827;
+  --ls-soft: rgba(17, 24, 39, 0.5);
+  --ls-body: #6b7280;
+  --ls-line: rgba(17, 24, 39, 0.1);
+  --ls-line-strong: rgba(17, 24, 39, 0.24);
+  --ls-paper: rgba(255, 255, 255, 0.7);
+  --ls-tile: #ffffff;
+  --ls-tile-edge: rgba(17, 24, 39, 0.1);
+}
+
+/* the Selected work gutters: 2rem, 1rem from 1024px; the copy sits 1.5rem inside them.
+   Phones match its card list (1.5rem). */
+.ls,
+.ls-wrap {
+  --ls-gutter: 2rem;
+  --ls-inset: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .ls, .ls-wrap { --ls-gutter: 1rem; }
+}
+@media (max-width: 767px) {
+  .ls, .ls-wrap { --ls-gutter: 0px; }
+}
+.ls-wrap {
+  box-sizing: border-box;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 calc(var(--ls-gutter) + var(--ls-inset));
+}
+
+/* a block: a hairline across the top, then the column */
+.ls-block {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(4rem, 11vh, 7rem) calc(var(--ls-gutter) + var(--ls-inset));
+}
+.ls-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--ls-gutter);
+  right: var(--ls-gutter);
+  height: 1px;
+  background: var(--ls-line);
+}
+@media (max-width: 767px) {
+  .ls-block::before { left: var(--ls-inset); right: var(--ls-inset); }
+}
+.ls-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  text-align: left;
+}
+.ls-col > * { max-width: 100%; }
+
+/* two columns side by side: copy on the left, the photo or the chips on the right.
+   They stack below 900px. */
+.ls-split {
+  display: flex;
+  align-items: center;
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+}
+.ls-split > .ls-col { flex: 1 1 0; min-width: 0; }
+.ls-split > .ls-aside { flex: 0 1 26rem; min-width: 0; }
+.ls-split.is-top { align-items: flex-start; }
+@media (max-width: 899px) {
+  .ls-split { flex-direction: column; align-items: flex-start; }
+  .ls-split > .ls-aside { flex: none; width: 100%; }
+}
+
+.ls-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ls-soft);
+}
+.ls-count { font-variant-numeric: tabular-nums; }
+.ls-count b { color: var(--ls-ink); font-weight: 500; }
+
+.ls-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.ls-title-soft {
+  display: block;
+  font-weight: 300;
+  color: var(--ls-body);
+  padding-bottom: 0.06em;
+}
+.ls-title-sm { font-size: clamp(1.625rem, 2.6vw, 2.25rem); }
+
+.ls-lead {
+  margin: 0;
+  max-width: 38em;
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.ls-text {
+  margin: 0;
+  max-width: 38em;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ls-body);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.ls-lead.is-soft { color: var(--ls-body); }
+.ls-gap-top { margin-top: 1.5rem !important; }
+.ls-full { width: 100%; }
+.ls-dates { margin: 0; font-size: 0.875rem; color: var(--ls-body); }
+
+.ls-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--ls-line-strong);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ls-ink);
+  transition: border-color 0.2s ease, gap 0.2s ease;
+}
+.ls-link:hover { border-color: var(--ls-ink); gap: 0.65rem; }
+.ls :focus-visible { outline: 2px solid var(--ls-ink); outline-offset: 3px; }
+
+/* chips, wrapping */
+.ls-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--ls-line);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--ls-ink);
+}
+.ls-chips svg { flex: none; color: var(--ls-soft); }
+
+/* stacked items separated by hairlines */
+.ls-list {
+  width: 100%;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(2.25rem, 6vh, 3.5rem) 0;
+  border-top: 1px solid var(--ls-line);
+}
+.ls-item:last-child { border-bottom: 1px solid var(--ls-line); }
+
+/* logos */
+.ls-org {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.ls-logo {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 21.25%;
+}
+.ls-logo img { object-fit: cover; }
+.ls-logo.is-contain img { object-fit: contain; }
+.ls-org-name { font-size: 0.9375rem; font-weight: 500; }
+.ls-org-sub { margin-top: -0.4rem; font-size: 0.8125rem; color: var(--ls-body); }
+
+.ls-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 24%;
+  background: var(--ls-tile);
+  box-shadow: inset 0 0 0 1px var(--ls-tile-edge);
+}
+.ls-tile img { width: 54%; height: 54%; object-fit: contain; }
+.ls-how-label {
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+/* About: the portrait */
+.ls-photo {
+  position: relative;
+  width: 100%;
+  margin: 0;
+}
+.ls-photo-crop {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+}
+.light .ls-photo-crop { box-shadow: 0 30px 60px -34px rgba(15, 23, 42, 0.3); }
+.ls-photo-crop img { object-fit: cover; }
+.ls-caption {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.ls-caption span { white-space: nowrap; }
+.ls-caption i { flex: none; width: 1.25rem; height: 1px; background: currentColor; }
+
+/* Education: dates and the certificate button under each programme */
+.ls-cert-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  align-self: stretch;
+  margin-top: 0.25rem;
+}
+.ls-facts { display: flex; gap: 2.5rem; margin: 0; }
+.ls-facts dd { margin: 0.35rem 0 0; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.ls-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--ls-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ls-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ls-btn:hover { border-color: var(--ls-ink); background: color-mix(in srgb, var(--ls-ink) 6%, transparent); }
+
+/* Life outside work: the drifting photos */
+.ls-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: clamp(1.75rem, 4vh, 2.5rem);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.ls-row {
+  display: flex;
+  gap: 0.9rem;
+  width: max-content;
+  will-change: transform;
+}
+.ls-row-photo {
+  position: relative;
+  height: var(--row-h);
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--ls-paper);
+}
+.ls-row-photo > div { position: absolute; inset: 0; }
+.ls-row-photo img { object-fit: cover; }
+
+/* Tech stack, tablet and up: the block pins for a stretch of scroll and the module on the right
+   shows one tool at a time. The rail on the left lists all five and fills as each is passed. */
+@media (min-width: 768px) {
+  .ls-stack { padding-top: 0; padding-bottom: 0; }
+  .ls-stack .ls-stack-list { display: none; }
+}
+@media (max-width: 767px) {
+  .ls-stack-track { display: none; }
+}
+.ls-stack-track {
+  position: relative;
+  height: calc(100svh + (var(--n) - 1) * 70svh);
+}
+.ls-stack-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ls-stack-pin .ls-split { align-items: center; }
+@media (min-width: 768px) and (max-width: 899px) {
+  .ls-stack-pin .ls-split { flex-direction: row; }
+  .ls-stack-pin .ls-split > .ls-aside { flex: 0 1 24rem; width: auto; }
+}
+
+.ls-rail {
+  width: 100%;
+  max-width: 26rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-rail-btn {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem 1fr auto;
+  align-items: baseline;
+  width: 100%;
+  padding: 0.95rem 0 0.95rem 1.25rem;
+  border: 0;
+  border-top: 1px solid var(--ls-line);
+  background: none;
+  color: var(--ls-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.35s var(--ls-ease);
+}
+.ls-rail li:last-child .ls-rail-btn { border-bottom: 1px solid var(--ls-line); }
+.ls-rail-btn:hover,
+.ls-rail-btn[data-active='true'] { color: var(--ls-ink); }
+.ls-rail-line {
+  position: absolute;
+  left: 0;
+  top: 0.95rem;
+  bottom: 0.95rem;
+  width: 1px;
+  background: var(--ls-line);
+}
+.ls-rail-line i {
+  position: absolute;
+  inset: 0;
+  background: var(--ls-ink);
+  transform-origin: top;
+}
+.ls-rail-count {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.ls-rail-verb { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; }
+.ls-rail-tool { font-size: 0.875rem; color: var(--ls-body); }
+
+.ls-stack-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: clamp(1.75rem, 3vw, 2.5rem);
+  border: 1px solid var(--ls-line);
+  border-radius: 24px;
+  background: var(--ls-paper);
+}
+/* every tool sits in the same cell, so the card keeps one height as they swap */
+.ls-stack-cell { display: grid; }
+.ls-stack-item {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+.ls-stack-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+  margin-bottom: 0.75rem;
+}
+.ls-tile-lg { width: 5rem; height: 5rem; }
+.ls-segs { display: flex; gap: 0.4rem; }
+.ls-seg {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ls-line);
+}
+.ls-seg i {
+  position: absolute;
+  inset: 0;
+  background: var(--ls-ink);
+  transform-origin: left;
+}
+
+/* Experience & Education: a timeline of every role and programme, a list to pick one from, and a
+   card with the one picked */
+.ls-logo-xs { width: var(--tl-logo); height: var(--tl-logo); flex: none; border-radius: 6px; }
+.ls-logo-sm { width: 2.25rem; height: 2.25rem; flex: none; }
+.ls-logo-lg { width: 4rem; height: 4rem; }
+/* contained logos (their own whitespace) get a little room inside their tile */
+.ls-logo.is-contain img { padding: 8%; }
+
+/* the card hugs the entry on show: only that one is in the flow, the others lie on top of it
+   while they fade out */
+.ls-xp-cell { position: relative; overflow: hidden; }
+.ls-xp-cell > .ls-stack-item[data-on='false'] { position: absolute; top: 0; left: 0; right: 0; }
+.ls-xp .ls-split > .ls-aside { flex: 0 1 36rem; }
+
+.ls-tl {
+  --tl-row: 32px;
+  --tl-logo: 24px;
+  --tl-logo-space: 28px;
+  --tl-label: 5.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 1.25rem 0 0.25rem;
+  border-top: 1px solid var(--ls-line);
+}
+.ls-tl-lane,
+.ls-tl-axis {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ls-tl-lane-label {
+  flex: 0 0 var(--tl-label);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ls-soft);
+}
+.ls-tl-track {
+  position: relative;
+  flex: 1;
+  height: calc(var(--rows) * var(--tl-row));
+}
+.ls-tl-tick {
+  position: absolute;
+  top: -0.45rem;
+  bottom: -0.45rem;
+  width: 1px;
+  background: var(--ls-line);
+}
+.ls-tl-bar {
+  position: absolute;
+  height: var(--tl-row);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* each bar: the logo on its left, then a line in the logo's background colour, as tall as the
+   logo. The one picked is ringed in ink. A hairline edge keeps pale and dark colours visible on
+   either theme. */
+.ls-tl-bar {
+  display: flex;
+  align-items: center;
+}
+/* an outline, not an inset shadow, so the edge is drawn over the logo image too */
+.ls-tl-bar .ls-logo {
+  position: relative;
+  outline: 1px solid var(--ls-line-strong);
+  outline-offset: -1px;
+}
+.ls-tl-bar[data-active='true'] .ls-logo {
+  outline: 1.5px solid var(--ls-ink);
+  outline-offset: 0;
+}
+.ls-tl-bar::before {
+  content: '';
+  position: absolute;
+  left: var(--tl-logo-space);
+  right: 1px;
+  top: calc(50% - var(--tl-logo) / 2);
+  height: var(--tl-logo);
+  border-radius: 6px;
+  background: var(--bar);
+  box-shadow: inset 0 0 0 1px var(--ls-line-strong);
+  transition: box-shadow 0.3s var(--ls-ease);
+}
+.ls-tl-bar:hover::before { box-shadow: inset 0 0 0 1px var(--ls-soft); }
+.ls-tl-bar[data-active='true']::before { box-shadow: 0 0 0 1.5px var(--ls-ink); }
+/* still going: the bar runs out to Now and fades instead of ending */
+.ls-tl-bar[data-ongoing='true']::before {
+  right: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, #000 70%, transparent);
+}
+.ls-tl-years {
+  position: relative;
+  flex: 1;
+  height: 1rem;
+}
+.ls-tl-years span {
+  position: absolute;
+  top: 0;
+  font-size: 0.6875rem;
+  color: var(--ls-soft);
+  font-variant-numeric: tabular-nums;
+  padding-left: 0.3rem;
+}
+.ls-tl-years .ls-tl-now { padding-left: 0; transform: translateX(-100%); }
+@media (max-width: 640px) {
+  .ls-tl { --tl-label: 4.25rem; --tl-row: 24px; --tl-logo: 18px; --tl-logo-space: 21px; }
+  .ls-tl-years span:nth-child(even):not(.ls-tl-now) { display: none; }
+}
+
+.ls-xp-split { margin-top: 1.25rem; }
+.ls-xp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+}
+.ls-xp-group + .ls-xp-group { margin-top: 1.5rem; }
+.ls-xp-list {
+  width: calc(100% + 1.5rem);
+  margin: 0 -0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.ls-xp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ls-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ls-ease), color 0.3s var(--ls-ease), box-shadow 0.3s var(--ls-ease);
+}
+.ls-xp-row:hover { color: var(--ls-ink); }
+.ls-xp-row[data-active='true'] {
+  color: var(--ls-ink);
+  background: var(--ls-paper);
+  box-shadow: inset 0 0 0 1px var(--ls-line);
+}
+.ls-xp-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.ls-xp-row-title { font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; }
+.ls-xp-row-org { font-size: 0.8125rem; color: var(--ls-body); }
+.ls-xp-row-dates {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--ls-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .ls-xp-row-dates { display: none; }
+}
+
+/* fade up the first time a block scrolls in */
+.ls-rise {
+  transition: opacity 0.8s var(--ls-ease), transform 0.8s var(--ls-ease);
+}
+[data-in='false'] .ls-rise,
+.ls-rise[data-in='false'] {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-rise, .ls-link, .ls-btn, .ls-rail-btn, .ls-xp-row, .ls-tl-bar::before { transition: none; }
+  [data-in='false'] .ls-rise,
+  .ls-rise[data-in='false'] { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .ls-facts { gap: 1.5rem; }
+}

@@ -2751,6 +2751,15 @@ html[data-nav-compact='true'] .pj-rail {
   border-radius: 50%;
   opacity: 0.7;
 }
+/* the photo blob without WebGL: a still round crop of the portrait, dimmed under the type */
+.hero-photo-blob[data-fallback] {
+  background: url('/Portfolio Assets/ProfilePicLarge-2026.png') 50% 38% / 62% auto no-repeat;
+  clip-path: circle(30% at 50% 50%);
+  border-radius: 0;
+  opacity: 1;
+  filter: saturate(0.55) brightness(0.55);
+}
+.light .hero-photo-blob[data-fallback] { filter: saturate(0.55) brightness(1.05) opacity(0.55); }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-reveal, .hero-dot::after { animation: none; }
