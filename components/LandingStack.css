@@ -312,81 +312,114 @@
 .ls-row-photo > div { position: absolute; inset: 0; }
 .ls-row-photo img { object-fit: cover; }
 
-/* Tech stack, tablet and up: the block pins for a stretch of scroll and the module on the right
-   shows one tool at a time. The rail on the left lists all five and fills as each is passed. */
-@media (min-width: 768px) {
-  .ls-stack { padding-top: 0; padding-bottom: 0; }
-  .ls-stack .ls-stack-list { display: none; }
-}
-@media (max-width: 767px) {
-  .ls-stack-track { display: none; }
-}
-.ls-stack-track {
-  position: relative;
-  height: calc(100svh + (var(--n) - 1) * 70svh);
-}
-.ls-stack-pin {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+/* Tech stack: a row of cards, one open at a time. The open card takes the free width; the others
+   are strips with the logo at the top and the step written vertically. Phones stack them. */
+.ls-tcards {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.ls-stack-pin .ls-split { align-items: center; }
-@media (min-width: 768px) and (max-width: 899px) {
-  .ls-stack-pin .ls-split { flex-direction: row; }
-  .ls-stack-pin .ls-split > .ls-aside { flex: 0 1 24rem; width: auto; }
-}
-
-.ls-rail {
+  gap: 0.75rem;
   width: 100%;
-  max-width: 26rem;
+  height: clamp(26rem, 58vh, 30rem);
   margin: 1rem 0 0;
   padding: 0;
   list-style: none;
 }
-.ls-rail-btn {
+.ls-tc {
   position: relative;
-  display: grid;
-  grid-template-columns: 2.25rem 1fr auto;
-  align-items: baseline;
-  width: 100%;
-  padding: 0.95rem 0 0.95rem 1.25rem;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ls-line);
+  border-radius: 20px;
+  background: var(--ls-paper);
+  transition: background-color 0.3s var(--ls-ease), border-color 0.3s var(--ls-ease);
+}
+/* a subtle lift on the collapsed ones under the pointer */
+@media (hover: hover) {
+  .ls-tc[data-open='false']:hover {
+    border-color: var(--ls-line-strong);
+    background: color-mix(in srgb, var(--ls-ink) 5%, transparent);
+  }
+}
+.ls-tc-head {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1rem;
   border: 0;
-  border-top: 1px solid var(--ls-line);
   background: none;
-  color: var(--ls-soft);
+  color: var(--ls-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: color 0.35s var(--ls-ease);
 }
-.ls-rail li:last-child .ls-rail-btn { border-bottom: 1px solid var(--ls-line); }
-.ls-rail-btn:hover,
-.ls-rail-btn[data-active='true'] { color: var(--ls-ink); }
-.ls-rail-line {
-  position: absolute;
-  left: 0;
-  top: 0.95rem;
-  bottom: 0.95rem;
-  width: 1px;
-  background: var(--ls-line);
-}
-.ls-rail-line i {
-  position: absolute;
-  inset: 0;
-  background: var(--ls-ink);
-  transform-origin: top;
-}
-.ls-rail-count {
-  font-size: 0.75rem;
+.ls-tc[data-open='true'] .ls-tc-head { pointer-events: none; cursor: default; }
+.ls-tc-head:focus-visible { outline: 2px solid var(--ls-ink); outline-offset: -4px; border-radius: 20px; }
+.ls-tile.ls-tc-logo { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 22%; }
+/* the step, written vertically under the logo (reads bottom to top, like the hero's location) */
+.ls-tc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: 0.6rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 1rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
 }
-.ls-rail-verb { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; }
-.ls-rail-tool { font-size: 0.875rem; color: var(--ls-body); }
+.ls-tc-label span { font-weight: 400; color: var(--ls-body); }
+.ls-tc[data-open='true'] .ls-tc-label { opacity: 0; }
+
+/* the open face: laid out at a fixed minimum width so the text doesn't rewrap while the card
+   grows; the card clips it until it is wide enough */
+.ls-tc-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: max(100%, 30rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.75rem 1.75rem 1rem;
+  pointer-events: none;
+}
+.ls-tc[data-open='true'] .ls-tc-panel { pointer-events: auto; }
+.ls-tc-count { align-self: flex-end; margin-top: 0.85rem; }
+.ls-tc-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-left: 0.75rem;
+  max-width: 34rem;
+}
+
+@media (max-width: 767px) {
+  .ls-tcards { flex-direction: column; height: auto; gap: 0.6rem; }
+  .ls-tc-head {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.9rem;
+    height: 4.75rem;
+  }
+  .ls-tc-label { writing-mode: horizontal-tb; transform: none; margin-left: 0; }
+  .ls-tc[data-open='true'] .ls-tc-label { opacity: 1; }
+  .ls-tc-panel {
+    position: relative;
+    width: auto;
+    padding: 0 1rem 1.5rem;
+  }
+  .ls-tc-count { position: absolute; top: -3.3rem; right: 1rem; margin: 0; }
+  .ls-tc-copy { padding-left: 0; }
+  .ls-tc-copy .ls-title { display: none; }
+}
 
 .ls-stack-card {
   display: flex;
@@ -397,8 +430,6 @@
   border-radius: 24px;
   background: var(--ls-paper);
 }
-/* every tool sits in the same cell, so the card keeps one height as they swap */
-.ls-stack-cell { display: grid; }
 .ls-stack-item {
   grid-area: 1 / 1;
   display: flex;
@@ -412,22 +443,6 @@
   align-items: flex-start;
   align-self: stretch;
   margin-bottom: 0.75rem;
-}
-.ls-tile-lg { width: 5rem; height: 5rem; }
-.ls-segs { display: flex; gap: 0.4rem; }
-.ls-seg {
-  position: relative;
-  flex: 1;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--ls-line);
-}
-.ls-seg i {
-  position: absolute;
-  inset: 0;
-  background: var(--ls-ink);
-  transform-origin: left;
 }
 
 /* Experience & Education: a timeline of every role and programme, a list to pick one from, and a
@@ -613,7 +628,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ls-rise, .ls-link, .ls-btn, .ls-rail-btn, .ls-xp-row, .ls-tl-bar::before { transition: none; }
+  .ls-rise, .ls-link, .ls-btn, .ls-tc, .ls-tc-label, .ls-xp-row, .ls-tl-bar::before { transition: none; }
   [data-in='false'] .ls-rise,
   .ls-rise[data-in='false'] { opacity: 1; transform: none; }
 }

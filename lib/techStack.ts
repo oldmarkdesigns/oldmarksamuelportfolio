@@ -30,7 +30,7 @@ export const STACK_STEPS: readonly StackStep[] = [
   },
   {
     id: 'claude',
-    verb: 'Prototype',
+    verb: 'AI Build',
     title: 'Claude Code / Claude Design',
     tool: claude,
     how: 'I research the problem, map flows and write specs with Claude, then turn the sketch into a working prototype with Claude Design and Claude Code.',
